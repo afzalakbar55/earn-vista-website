@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EarnVista — Watch Ads & Earn</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body { height: auto; overflow: auto; }
+    .slide-in { transform: translateX(0); transition: transform .25s ease; }
+    .slide-out { transform: translateX(100%); transition: transform .25s ease; }
+    .glass { backdrop-filter: blur(12px); background: rgba(255,255,255,0.08); }
+    .shadow-soft { box-shadow: 0 10px 30px rgba(0,0,0,0.18); }
+    .badge { padding: 2px 8px; border-radius: 9999px; font-size: 12px; }
+    .bubble {
+      background: radial-gradient(1200px 600px at -20% -20%, rgba(255,255,255,0.10), transparent 40%),
+                  radial-gradient(900px 500px at 120% 20%, rgba(255,255,255,0.06), transparent 45%),
+                  linear-gradient(120deg, #0f172a, #0b1224 60%, #0a0f1e);
+    }
+    .overlay { position: fixed; inset: 0; background: linear-gradient(180deg, rgba(6,10,20,.96), rgba(6,10,20,.98)); }
+    .nowrap { white-space: nowrap; }
+    /* Admin VIP theme */
+    .admin-theme {
+      background: radial-gradient(800px 600px at 10% -10%, rgba(255,255,255,0.08), transparent 40%),
+                  radial-gradient(900px 600px at 110% 0%, rgba(255,255,255,0.06), transparent 45%),
+                  linear-gradient(135deg, #1b0f2a, #170d26 45%, #120b21 75%, #0d0719);
+      color: #f2eaff;
+    }
+    .admin-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
+    .admin-accent { background: linear-gradient(135deg, #8a2be2, #6a0dad); }
+    .admin-btn { background: linear-gradient(135deg, #9a4dff, #7b2cff); color: white; }
+    .admin-btn:hover { filter: brightness(1.05); }
+    .welcome-veil { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 60; }
+    .welcome-veil.active { display: flex; }
+    .welcome-card { animation: popin .6s ease both; }
+    @keyframes popin { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body class="min-h-screen bubble text-slate-100 overflow-y-auto">
+  <div class="max-w-6xl mx-auto px-4 py-6 md:py-8">
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6 md:mb-10">
+      <div class="flex items-center gap-3" title="EarnVista">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 grid place-items-center shadow-soft select-none">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" class="text-emerald-300" fill="currentColor" opacity=".9"></circle>
+            <path d="M8 12a4 4 0 1 0 8 0" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl md:text-3xl font-black tracking-tight">EarnVista</h1>
+          <p class="text-slate-400 text-sm -mt-1">Watch ads. Earn money. Refer & grow.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 nowrap">
+        <button id="homeBtn" class="px-3 md:px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm font-medium transition">Home</button>
+        <button id="registerBtn" class="px-3 md:px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm font-medium transition">Register</button>
+        <button id="loginBtn" class="px-3 md:px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm font-medium transition">Login</button>
+        <button id="menuBtn" class="hidden px-3 md:px-4 py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 text-sm font-semibold shadow-soft">Menu</button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section id="hero" class="glass rounded-2xl border border-white/10 p-6 md:p-10 shadow-soft mb-8">
+      <div class="max-w-4xl">
+        <h2 class="text-3xl md:text-5xl font-black leading-tight mb-4">Earn money by watching ads</h2>
+        <p class="text-slate-300 text-lg md:text-xl mb-6">Pick a plan, watch ads with a timer, and grow daily. Invite friends to boost results.</p>
+        <div class="flex flex-wrap gap-3 mb-8">
+          <button id="heroLogin" class="px-5 py-3 rounded-xl bg-emerald-500/90 hover:bg-emerald-500 font-semibold shadow-soft">Login</button>
+          <button id="heroRegister" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15">Register</button>
+        </div>
+      </div>
+      <!-- Bigger plans at bottom -->
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-emerald-950/40 to-emerald-900/20 p-6 md:p-8">
+          <h3 class="font-bold text-xl mb-1">Silver</h3>
+          <p class="text-slate-300 text-sm mb-4">Starter</p>
+          <div class="text-3xl font-black mb-4">Rs. 1,000</div>
+          <ul class="text-slate-300 text-base space-y-1 mb-6">
+            <li>• 5 ads per day</li>
+            <li>• Rs. 6 per ad</li>
+            <li>• Basic support</li>
+            <li>• Referral bonus</li>
+          </ul>
+          <button data-plan="Silver" class="buyPlanQuick w-full py-3 rounded-xl bg-emerald-500/90 hover:bg-emerald-500 font-semibold">Choose Silver</button>
+        </div>
+        <div class="rounded-2xl border border-cyan-400/40 bg-gradient-to-br from-cyan-950/40 to-cyan-900/20 p-6 md:p-8">
+          <h3 class="font-bold text-xl mb-1">Platinum</h3>
+          <p class="text-slate-300 text-sm mb-4">Popular</p>
+          <div class="text-3xl font-black mb-4">Rs. 2,000</div>
+          <ul class="text-slate-300 text-base space-y-1 mb-6">
+            <li>• 14 ads per day</li>
+            <li>• Rs. 8 per ad</li>
+            <li>• Priority support</li>
+            <li>• Higher referral bonus</li>
+          </ul>
+          <button data-plan="Platinum" class="buyPlanQuick w-full py-3 rounded-xl bg-cyan-500/90 hover:bg-cyan-500 font-semibold">Choose Platinum</button>
+        </div>
+        <div class="rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-950/40 to-amber-900/20 p-6 md:p-8">
+          <h3 class="font-bold text-xl mb-1">Gold</h3>
+          <p class="text-slate-300 text-sm mb-4">VIP</p>
+          <div class="text-3xl font-black mb-4">Rs. 3,000</div>
+          <ul class="text-slate-300 text-base space-y-1 mb-6">
+            <li>• 25 ads per day</li>
+            <li>• Rs. 25 per ad</li>
+            <li>• VIP support</li>
+            <li>• Maximum referral bonus</li>
+          </ul>
+          <button data-plan="Gold" class="buyPlanQuick w-full py-3 rounded-xl bg-amber-500/90 hover:bg-amber-500 font-semibold">Choose Gold</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- User Dashboard -->
+    <section id="userDashboard" class="hidden glass rounded-2xl border border-white/10 p-6 md:p-8 shadow-soft mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl md:text-2xl font-bold">Your Progress</h2>
+        <span id="userStatusPill" class="badge bg-white/10 border border-white/10">Status</span>
+      </div>
+
+      <!-- Earnings Row -->
+      <div class="grid md:grid-cols-4 gap-4 mb-6">
+        <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+          <div class="text-slate-400 text-sm">Active Plan</div>
+          <div id="dashPlan" class="text-lg font-bold mt-1">—</div>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+          <div class="text-slate-400 text-sm">Ad Earnings</div>
+          <div id="dashAdEarnings" class="text-lg font-bold mt-1">Rs. 0</div>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+          <div class="text-slate-400 text-sm">Referral Earnings</div>
+          <div id="dashRefEarnings" class="text-lg font-bold mt-1">Rs. 0</div>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+          <div class="text-slate-400 text-sm">Total Earnings</div>
+          <div id="dashEarnings" class="text-lg font-bold mt-1">Rs. 0</div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <!-- Ads -->
+        <div class="md:col-span-2">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-semibold">Available Ads</h3>
+            <div id="dailyLimitInfo" class="text-sm text-slate-300"></div>
+          </div>
+          <p class="text-slate-400 text-sm mb-3">Open the ad, keep it open, and wait for the timer to finish. Closing early won’t pay.</p>
+          <div id="adsList" class="space-y-3"></div>
+        </div>
+
+        <!-- Right: History + Referrals -->
+        <div class="space-y-6">
+          <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+            <h4 class="font-semibold mb-2">Payment History</h4>
+            <div id="userPayments" class="space-y-2 text-sm"></div>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+            <h4 class="font-semibold mb-2">Withdrawals</h4>
+            <div id="userWithdrawals" class="space-y-2 text-sm"></div>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+            <h4 class="font-semibold mb-2">Your Referrals</h4>
+            <div class="text-sm text-slate-300 mb-2">Your code: <span id="myRefCode" class="font-semibold"></span></div>
+            <div id="myRefList" class="space-y-1 text-sm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Drawer Menu -->
+  <div id="drawerBackdrop" class="fixed inset-0 bg-black/40 hidden"></div>
+  <nav id="sideDrawer" class="fixed top-0 right-0 h-full w-80 max-w-[90vw] glass border-l border-white/10 p-6 slide-out translate-x-full z-40 overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold">Menu</h3>
+      <button id="closeDrawer" class="px-3 py-1 rounded bg-white/10 hover:bg-white/15">Close</button>
+    </div>
+    <div id="drawerContent" class="space-y-2"></div>
+  </nav>
+
+  <!-- Admin Welcome -->
+  <div id="adminWelcome" class="welcome-veil admin-theme">
+    <div class="welcome-card max-w-xl w-full mx-auto p-8 rounded-2xl admin-card text-center shadow-soft">
+      <div class="text-3xl md:text-4xl font-extrabold mb-3">Welcome back, <span id="adminNameWelcome">Admin</span> ✨</div>
+      <p class="text-violet-200/90 mb-6">Loading your VIP Control Panel...</p>
+      <div class="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+        <div id="welcomeBar" class="h-full admin-accent rounded-full" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="adminOverlay" class="overlay hidden z-50 admin-theme overflow-y-auto">
+    <div class="max-w-7xl mx-auto px-4 py-6 md:py-8">
+      <div class="flex items-center justify-between mb-4 md:mb-6">
+        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Control Panel</h2>
+        <div class="flex items-center gap-2 nowrap">
+          <button id="notifBell" class="relative px-3 md:px-4 py-2 rounded-lg admin-card hover:bg-white/10 text-sm font-medium transition">
+            <span>Notifications</span>
+            <span id="notifCount" class="absolute -top-1 -right-1 bg-rose-500 text-white text-xs px-2 py-0.5 rounded-full hidden">0</span>
+          </button>
+          <button id="adminLogoutBtn" class="px-3 md:px-4 py-2 rounded-lg bg-rose-500/80 hover:bg-rose-500 text-sm font-semibold shadow-soft">Logout</button>
+          <button id="closeAdminOverlay" class="px-3 md:px-4 py-2 rounded-lg admin-btn text-sm font-semibold shadow-soft">Close</button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-4 gap-6">
+        <div class="rounded-2xl admin-card p-6 shadow-soft">
+          <div class="grid gap-2">
+            <button data-admin-tab="home" class="adminTab w-full text-left px-4 py-2 rounded-lg admin-card hover:bg-white/10">Overview</button>
+            <button data-admin-tab="manageUsers" class="adminTab w-full text-left px-4 py-2 rounded-lg admin-card hover:bg-white/10">Users</button>
+            <button data-admin-tab="manageAds" class="adminTab w-full text-left px-4 py-2 rounded-lg admin-card hover:bg-white/10">Ads</button>
+            <button data-admin-tab="payments" class="adminTab w-full text-left px-4 py-2 rounded-lg admin-card hover:bg-white/10">Payments</button>
+            <button data-admin-tab="withdrawals" class="adminTab w-full text-left px-4 py-2 rounded-lg admin-card hover:bg-white/10">Withdrawals</button>
+            <button data-admin-tab="paymentSettings" class="adminTab w-full text-left px-4 py-2 rounded-lg admin-card hover:bg-white/10">Payment Settings</button>
+            <button data-admin-tab="profile" class="adminTab w-full text-left px-4 py-2 rounded-lg admin-card hover:bg-white/10">Profile</button>
+            <button id="renewAdsBtn" class="w-full text-left px-4 py-2 rounded-lg admin-btn mt-2">Renew Ads (rewatch)</button>
+          </div>
+        </div>
+
+        <div class="md:col-span-3 space-y-6">
+          <div id="adminHomeCard" class="rounded-2xl admin-card p-6 shadow-soft">
+            <h3 class="font-semibold mb-4">Overview</h3>
+            <div class="grid md:grid-cols-4 gap-4 mb-4">
+              <div class="rounded-xl admin-card p-4">
+                <div class="text-violet-300/70 text-sm">Total Users</div>
+                <div id="statTotalUsers" class="text-2xl font-extrabold">0</div>
+              </div>
+              <div class="rounded-xl admin-card p-4">
+                <div class="text-violet-300/70 text-sm">Active Plans</div>
+                <div id="statActivePlans" class="text-2xl font-extrabold">0</div>
+              </div>
+              <div class="rounded-xl admin-card p-4">
+                <div class="text-violet-300/70 text-sm">Total Revenue</div>
+                <div id="statRevenue" class="text-2xl font-extrabold">Rs. 0</div>
+              </div>
+              <div class="rounded-xl admin-card p-4">
+                <div class="text-violet-300/70 text-sm">Ads Served</div>
+                <div id="statAdsServed" class="text-2xl font-extrabold">0</div>
+              </div>
+            </div>
+            <div class="rounded-xl admin-card p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-semibold">Plan Distribution</h4>
+                <div id="planRevenueTotal" class="text-sm text-violet-200/80"></div>
+              </div>
+              <div id="planDistribution" class="grid md:grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+
+          <div id="adminUsersCard" class="rounded-2xl admin-card p-6 shadow-soft hidden">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold">Users</h3>
+              <input id="userSearch" placeholder="Search by name/email..." class="rounded-lg admin-card px-3 py-2 text-sm w-56" />
+            </div>
+            <div id="usersTable" class="space-y-3"></div>
+          </div>
+
+          <div id="adminAdsCard" class="rounded-2xl admin-card p-6 shadow-soft hidden">
+            <h3 class="font-semibold mb-4">Ads</h3>
+            <form id="addAdForm" class="grid md:grid-cols-4 gap-3 mb-4">
+              <input id="adTitle" required placeholder="Ad title" class="rounded-lg admin-card px-3 py-2" />
+              <input id="adUrl" required type="url" placeholder="https://ad-link.example" class="rounded-lg admin-card px-3 py-2" />
+              <input id="adPayout" required type="number" min="1" placeholder="Payout (Rs.)" class="rounded-lg admin-card px-3 py-2" />
+              <input id="adDuration" required type="number" min="5" placeholder="Duration (sec)" class="rounded-lg admin-card px-3 py-2" />
+              <div class="md:col-span-4 flex justify-end">
+                <button class="px-4 py-2 rounded-lg admin-btn font-semibold">Add Ad</button>
+              </div>
+            </form>
+            <div id="adsTable" class="space-y-3"></div>
+          </div>
+
+          <div id="adminPaymentsCard" class="rounded-2xl admin-card p-6 shadow-soft hidden">
+            <h3 class="font-semibold mb-4">Payments</h3>
+            <div id="paymentsTable" class="space-y-3"></div>
+          </div>
+
+          <div id="adminWithdrawalsCard" class="rounded-2xl admin-card p-6 shadow-soft hidden">
+            <h3 class="font-semibold mb-4">Withdrawals</h3>
+            <div id="withdrawalsTable" class="space-y-3"></div>
+          </div>
+
+          <div id="adminPaySettingsCard" class="rounded-2xl admin-card p-6 shadow-soft hidden">
+            <h3 class="font-semibold mb-4">Payment Settings</h3>
+            <form id="paymentSettingsForm" class="grid md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm mb-1">Payment Method (for users)</label>
+                <input id="payMethod" placeholder="e.g., JazzCash, Easypaisa, Bank Transfer" class="w-full rounded-lg admin-card px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-sm mb-1">Payment Number/Details</label>
+                <input id="payNumber" placeholder="e.g., 03xxxxxxxxx or account details" class="w-full rounded-lg admin-card px-3 py-2" />
+              </div>
+              <div class="md:col-span-2 flex justify-end">
+                <button class="px-4 py-2 rounded-lg admin-btn font-semibold">Save Settings</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="adminProfileCard" class="rounded-2xl admin-card p-6 shadow-soft hidden">
+            <h3 class="font-semibold mb-4">Profile</h3>
+            <form id="adminProfileForm" class="grid md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm mb-1">Display Name</label>
+                <input id="adminName" class="w-full rounded-lg admin-card px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-sm mb-1">Admin Email</label>
+                <input id="adminEmail" type="email" class="w-full rounded-lg admin-card px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-sm mb-1">New Access Code (PIN)</label>
+                <input id="adminNewPin" type="password" class="w-full rounded-lg admin-card px-3 py-2" placeholder="Leave blank to keep current" />
+              </div>
+              <div>
+                <label class="block text-sm mb-1">Recovery Code</label>
+                <input id="adminRecovery" class="w-full rounded-lg admin-card px-3 py-2" placeholder="Set a code to recover access" />
+              </div>
+              <div class="md:col-span-2 flex items-center justify-between">
+                <button class="px-4 py-2 rounded-lg admin-btn font-semibold">Save Profile</button>
+                <span class="text-xs text-violet-200/80">Use recovery code to reset your access code.</span>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="fixed inset-0 bg-black/50 hidden z-50">
+    <div class="absolute inset-0 grid place-items-center p-4 overflow-y-auto">
+      <div class="w-full max-w-md glass rounded-2xl border border-white/10 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-semibold">Login</h3>
+          <button data-close="#loginModal" class="px-3 py-1 rounded bg-white/10 hover:bg-white/15">Close</button>
+        </div>
+        <form id="loginForm" class="space-y-3">
+          <div>
+            <label class="block text-sm mb-1">Email</label>
+            <input id="loginEmail" type="email" required placeholder="you@example.com" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-sm mb-1">Access Code (PIN)</label>
+            <input id="loginPin" type="password" required placeholder="Enter your access code" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" />
+          </div>
+          <button class="w-full px-4 py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 font-semibold">Login</button>
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>No account? Click Register at the top.</span>
+            <button type="button" id="forgotLink" class="underline">Forgot access code?</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Registration Overlay -->
+  <div id="registerOverlay" class="overlay hidden z-50">
+    <div class="absolute inset-0 overflow-auto">
+      <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="glass rounded-2xl border border-white/10 p-6 md:p-8 shadow-soft">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl md:text-2xl font-bold">Create a new account</h3>
+            <button id="closeRegister" class="px-3 py-1 rounded bg-white/10 hover:bg-white/15">Close</button>
+          </div>
+          <form id="registerForm" class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm mb-1">Full Name</label>
+              <input required id="regName" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" placeholder="Your name" />
+            </div>
+            <div>
+              <label class="block text-sm mb-1">Email</label>
+              <input required id="regEmail" type="email" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" placeholder="you@example.com" />
+            </div>
+            <div>
+              <label class="block text-sm mb-1">Phone Number</label>
+              <input required id="regPhone" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" placeholder="03xxxxxxxxx" />
+            </div>
+            <div>
+              <label class="block text-sm mb-1">Access Code (PIN)</label>
+              <input required id="regPin" type="password" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" placeholder="Set a code (min 4 chars)" />
+            </div>
+            <div>
+              <label class="block text-sm mb-1">Recovery Code</label>
+              <input id="regRecovery" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" placeholder="Set a recovery code (optional)" />
+            </div>
+            <div>
+              <label class="block text-sm mb-1">Referral Code (optional)</label>
+              <input id="regRef" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" placeholder="Enter a referral code if you have one" />
+            </div>
+            <div class="md:col-span-2 flex items-center justify-between gap-3 mt-2">
+              <button class="px-4 py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 font-semibold">Create Account</button>
+              <span class="text-slate-400 text-sm">New users start with no plan.</span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Access Code Modal -->
+  <div id="forgotModal" class="fixed inset-0 bg-black/50 hidden z-50">
+    <div class="absolute inset-0 grid place-items-center p-4 overflow-y-auto">
+      <div class="w-full max-w-md glass rounded-2xl border border-white/10 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-semibold">Reset Access Code</h3>
+          <button data-close="#forgotModal" class="px-3 py-1 rounded bg-white/10 hover:bg-white/15">Close</button>
+        </div>
+        <form id="forgotForm" class="space-y-3">
+          <div>
+            <label class="block text-sm mb-1">Account Email</label>
+            <input id="forgotEmail" type="email" required placeholder="you@example.com" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-sm mb-1">Recovery Code</label>
+            <input id="forgotRecovery" required placeholder="Enter your recovery code" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-sm mb-1">New Access Code</label>
+            <input id="forgotNewPin" type="password" required placeholder="Set a new code" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" />
+          </div>
+          <button class="w-full px-4 py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 font-semibold">Reset Code</button>
+          <p class="text-xs text-slate-400">This is a local, device-only recovery.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buy Plan Modal -->
+  <div id="buyPlanModal" class="fixed inset-0 bg-black/50 hidden z-50">
+    <div class="absolute inset-0 grid place-items-center p-4 overflow-y-auto">
+      <div class="w-full max-w-2xl glass rounded-2xl border border-white/10 p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold">Buy a Plan</h3>
+          <button data-close="#buyPlanModal" class="px-3 py-1 rounded bg-white/10 hover:bg-white/15">Close</button>
+        </div>
+        <div id="planStep" class="grid sm:grid-cols-3 gap-4">
+          <button data-pick="Silver" class="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-left">
+            <div class="font-semibold">Silver</div>
+            <div class="text-slate-300 text-sm">Rs. 1,000</div>
+            <div class="text-slate-400 text-xs mt-1">5 ads/day • Rs.6/ad</div>
+          </button>
+          <button data-pick="Platinum" class="rounded-xl border border-cyan-400/30 bg-cyan-400/10 p-4 text-left">
+            <div class="font-semibold">Platinum</div>
+            <div class="text-slate-300 text-sm">Rs. 2,000</div>
+            <div class="text-slate-400 text-xs mt-1">14 ads/day • Rs.8/ad</div>
+          </button>
+          <button data-pick="Gold" class="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-left">
+            <div class="font-semibold">Gold</div>
+            <div class="text-slate-300 text-sm">Rs. 3,000</div>
+            <div class="text-slate-400 text-xs mt-1">25 ads/day • Rs.25/ad</div>
+          </button>
+        </div>
+        <form id="buyPlanForm" class="grid md:grid-cols-2 gap-4 mt-4 hidden">
+          <div class="md:col-span-2 rounded-lg bg-white/5 border border-white/10 p-3">
+            <div class="text-slate-300 text-sm">Selected Plan:</div>
+            <div class="font-semibold mt-1" id="selectedPlan">—</div>
+            <div class="text-sm" id="selectedPlanPrice">—</div>
+          </div>
+          <div>
+            <label class="block text-sm mb-1">Pay Sender's Name</label>
+            <input id="paySenderName" required class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" placeholder="Name used to pay" />
+          </div>
+          <div>
+            <label class="block text-sm mb-1">Pay Sender's Number</label>
+            <input id="paySenderNumber" required class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" placeholder="03xxxxxxxxx" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm mb-1">Upload Payment Screenshot</label>
+            <input id="payScreenshot" type="file" accept="image/*" class="block w-full text-sm" />
+            <div id="payPreview" class="mt-2 text-slate-300 text-sm"></div>
+          </div>
+          <div class="md:col-span-2">
+            <div class="rounded-lg bg-white/5 border border-white/10 p-3">
+              <div class="text-slate-300 text-sm">Pay to (as set by Admin):</div>
+              <div class="font-semibold mt-1" id="payToMethod">—</div>
+              <div class="text-sm" id="payToNumber">—</div>
+            </div>
+          </div>
+          <div class="md:col-span-2 flex items-center justify-between">
+            <button type="button" id="backToPlans" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15">Back</button>
+            <button class="px-4 py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 font-semibold">Submit Payment for Processing</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Withdraw Modal -->
+  <div id="withdrawModal" class="fixed inset-0 bg-black/50 hidden z-50">
+    <div class="absolute inset-0 grid place-items-center p-4 overflow-y-auto">
+      <div class="w-full max-w-lg glass rounded-2xl border border-white/10 p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold">Withdraw</h3>
+          <button data-close="#withdrawModal" class="px-3 py-1 rounded bg-white/10 hover:bg-white/15">Close</button>
+        </div>
+        <form id="withdrawForm" class="grid gap-3">
+          <input id="wdMethod" placeholder="Withdraw Method (e.g., JazzCash)" class="rounded-lg bg-white/10 border border-white/10 px-3 py-2" required />
+          <input id="wdReceiver" placeholder="Receiver's Full Name" class="rounded-lg bg-white/10 border border-white/10 px-3 py-2" required />
+          <input id="wdAccount" placeholder="Receiver's Account Number" class="rounded-lg bg-white/10 border border-white/10 px-3 py-2" required />
+          <input id="wdAmount" type="number" min="355" max="12000" placeholder="Amount (Rs.355 - Rs.12,000)" class="rounded-lg bg-white/10 border border-white/10 px-3 py-2" required />
+          <div class="flex items-center justify-end">
+            <button class="px-4 py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 font-semibold">Request Withdraw</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Modal -->
+  <div id="infoModal" class="fixed inset-0 bg-black/50 hidden z-50">
+    <div class="absolute inset-0 grid place-items-center p-4 overflow-y-auto">
+      <div class="w-full max-w-lg glass rounded-2xl border border-white/10 p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 id="infoTitle" class="font-semibold">Notice</h3>
+          <div class="flex items-center gap-2">
+            <button id="infoClose" class="px-3 py-1 rounded bg-white/10 hover:bg-white/15">Close</button>
+          </div>
+        </div>
+        <div id="infoBody" class="text-slate-200"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Storage keys
+    const LS_KEYS = {
+      users: 'ev_users',
+      ads: 'ev_ads',
+      payments: 'ev_payments',
+      withdrawals: 'ev_withdrawals',
+      settings: 'ev_settings',
+      currentUserId: 'ev_current_user',
+      lastReset: 'ev_last_reset',
+    };
+
+    // Plans and strict per-plan ad rates (Gold now Rs.25)
+    const PLANS = [
+      {name: 'Silver', price: 1000, referralPct: 0.01, viewRate: 6, perDay: 5, minRefsWithdraw: 5},
+      {name: 'Platinum', price: 2000, referralPct: 0.03, viewRate: 8, perDay: 14, minRefsWithdraw: 4},
+      {name: 'Gold', price: 3000, referralPct: 0.05, viewRate: 25, perDay: 25, minRefsWithdraw: 3},
+    ];
+    function planInfo(n){ return PLANS.find(p=>p.name===n); }
+    function rs(amount){ return `Rs. ${Math.round(amount).toLocaleString()}`; }
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+    function load(key, def){ try{ const v = JSON.parse(localStorage.getItem(key)); return v ?? def; } catch { return def; } }
+    function save(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+    function uid(){ return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+    function genRef(){ return Math.random().toString(36).slice(2,8).toUpperCase(); }
+    function todayStr(){ const d=new Date(); const m=(d.getMonth()+1).toString().padStart(2,'0'); const day=d.getDate().toString().padStart(2,'0'); return `${d.getFullYear()}-${m}-${day}`; }
+
+    // Ensure Admin exists/healed
+    function ensureAdminIntegrity(users){
+      let list = users || [];
+      let admin = list.find(u=>u && u.admin === true);
+      if(!admin){
+        admin = {
+          id: uid(), name: 'Owner', email: 'admin@earnvista.local',
+          phone: '0000000000',
+          admin: true, accessCode: '2468', recoveryCode: 'ADMIN-RECOVER',
+          plan: null, planStatus: 'None', adEarnings: 0, refEarnings: 0,
+          referralCode: genRef(), referredBy: null, createdAt: new Date().toISOString(),
+          status: 'Active', viewedOn: '', viewedCount: 0, watched: {},
+        };
+        list.push(admin);
+      } else {
+        if(!admin.accessCode) admin.accessCode = '2468';
+        if(!admin.recoveryCode) admin.recoveryCode = 'ADMIN-RECOVER';
+        admin.email = (admin.email || 'admin@earnvista.local').toLowerCase().trim();
+        if(!admin.referralCode) admin.referralCode = genRef();
+        if(!admin.watched || typeof admin.watched !== 'object') admin.watched = {};
+      }
+      return list;
+    }
+
+    function init(){
+      let users = load(LS_KEYS.users, null) || [];
+      users = ensureAdminIntegrity(users); save(LS_KEYS.users, users);
+      if (!load(LS_KEYS.ads, null)) save(LS_KEYS.ads, []);
+      if (!load(LS_KEYS.payments, null)) save(LS_KEYS.payments, []);
+      if (!load(LS_KEYS.withdrawals, null)) save(LS_KEYS.withdrawals, []);
+      if (!load(LS_KEYS.settings, null)) save(LS_KEYS.settings, { payMethod: '', payNumber: '' });
+      if (load(LS_KEYS.currentUserId, undefined) === undefined) save(LS_KEYS.currentUserId, null);
+      if (!load(LS_KEYS.lastReset, null)) save(LS_KEYS.lastReset, todayStr());
+    }
+
+    function getUsers(){ return ensureAdminIntegrity(load(LS_KEYS.users, [])); }
+    function setUsers(arr){ save(LS_KEYS.users, ensureAdminIntegrity(arr)); }
+    function currentUser(){ const id = load(LS_KEYS.currentUserId, null); return getUsers().find(u=>u.id===id) || null; }
+    function setCurrentUser(id){ save(LS_KEYS.currentUserId, id); uiRefresh(); }
+
+    // Daily reset
+    function dailyResetIfNeeded(){
+      const last = load(LS_KEYS.lastReset, todayStr());
+      const now = todayStr();
+      if(last !== now){
+        save(LS_KEYS.lastReset, now);
+        const users = getUsers().map(u=>{ u.viewedOn = ''; u.viewedCount = 0; return u; });
+        setUsers(users);
+      }
+    }
+
+    // UI refresh
+    function uiRefresh(){
+      dailyResetIfNeeded();
+      const user = currentUser();
+      const isLogged = !!user;
+
+      // Header buttons
+      $('#menuBtn').classList.toggle('hidden', !isLogged);
+      $('#registerBtn').classList.toggle('hidden', isLogged);
+      $('#loginBtn').classList.toggle('hidden', isLogged);
+
+      // Hero
+      $('#hero').classList.toggle('hidden', isLogged);
+
+      if(user && user.admin){
+        $('#userDashboard').classList.add('hidden');
+        showAdminWelcomeThenPanel(user);
+      } else {
+        renderUserDashboard();
+      }
+
+      renderDrawerMenu();
+      updateNotifCount();
+
+      if(!user){
+        $('#adminOverlay').classList.add('hidden');
+        $('#adminWelcome').classList.remove('active');
+      }
+    }
+
+    // Header actions
+    const goHome = ()=> window.scrollTo({top:0, behavior:'smooth'});
+    $('#homeBtn').addEventListener('click', goHome);
+    $('#registerBtn').addEventListener('click', ()=> openRegister());
+    $('#loginBtn').addEventListener('click', ()=> openModal('#loginModal'));
+    $('#heroLogin').addEventListener('click', ()=> openModal('#loginModal'));
+    $('#heroRegister').addEventListener('click', ()=> openRegister());
+
+    // Login
+    $('#loginForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const email = $('#loginEmail').value.trim().toLowerCase();
+      const pin = $('#loginPin').value.trim();
+      if(!email || !pin){ toast('Enter email and access code.'); return; }
+      const users = getUsers();
+      const u = users.find(x=> (x.email||'').toLowerCase().trim() === email);
+      if(!u){ toast('No account found. Please register.'); return; }
+      const code = (u.accessCode ?? '').toString().trim();
+      if(code !== pin){ toast('Invalid access code.'); return; }
+      setCurrentUser(u.id);
+      // Force close login reliably
+      document.getElementById('loginModal').classList.add('hidden');
+      toast(`Welcome back, ${u.name}!`);
+      uiRefresh();
+    });
+    $('#forgotLink').addEventListener('click', ()=>{
+      document.getElementById('loginModal').classList.add('hidden');
+      openModal('#forgotModal');
+    });
+    $$('#loginModal [data-close]').forEach(b=> b.addEventListener('click', ()=> closeModal('#loginModal')));
+
+    // Forgot code
+    $('#forgotForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const email = $('#forgotEmail').value.trim().toLowerCase();
+      const rec = $('#forgotRecovery').value.trim();
+      const newPin = $('#forgotNewPin').value.trim();
+      const users = getUsers();
+      const idx = users.findIndex(u=> (u.email||'').toLowerCase().trim() === email);
+      if(idx<0){ toast('Email not found.'); return; }
+      const storedRec = (users[idx].recoveryCode ?? '').toString().trim();
+      if(!storedRec || storedRec !== rec){ toast('Recovery code invalid.'); return; }
+      if(newPin.length < 4){ toast('Access code must be at least 4 characters.'); return; }
+      users[idx].accessCode = newPin;
+      setUsers(users);
+      closeModal('#forgotModal');
+      toast('Access code updated. You can log in now.');
+    });
+    $$('#forgotModal [data-close]').forEach(b=> b.addEventListener('click', ()=> closeModal('#forgotModal')));
+
+    // Registration
+    function openRegister(){ $('#registerOverlay').classList.remove('hidden'); }
+    $('#closeRegister').addEventListener('click', ()=> $('#registerOverlay').classList.add('hidden'));
+    $('#registerForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = $('#regName').value.trim();
+      const email = $('#regEmail').value.trim().toLowerCase();
+      const phone = $('#regPhone').value.trim();
+      const pin = $('#regPin').value.trim();
+      const recovery = $('#regRecovery').value.trim();
+      const ref = ($('#regRef').value || '').trim().toUpperCase() || null;
+      if(!name || !email || !phone || !pin){ toast('Please complete all required fields.'); return; }
+      if(pin.length < 4){ toast('Access code must be at least 4 characters.'); return; }
+      let users = getUsers();
+      if(users.some(u=> (u.email||'').toLowerCase().trim() === email)){ toast('An account with this email already exists.'); return; }
+      if(users.some(u=> (u.phone||'') === phone)){ toast('This phone number is already used.'); return; }
+      const user = {
+        id: uid(), name, email, phone,
+        accessCode: pin, recoveryCode: recovery || '',
+        admin: false, plan: null, planStatus: 'None',
+        adEarnings: 0, refEarnings: 0,
+        referralCode: genRef(), referredBy: ref,
+        createdAt: new Date().toISOString(), status: 'Active',
+        viewedOn: '', viewedCount: 0, watched: {},
+      };
+      users.push(user); setUsers(users); setCurrentUser(user.id);
+      e.target.reset(); $('#registerOverlay').classList.add('hidden');
+      toast('Account created. Use Menu to buy a plan.');
+      uiRefresh();
+    });
+
+    // Drawer
+    const drawer = $('#sideDrawer');
+    const backdrop = $('#drawerBackdrop');
+    $('#menuBtn').addEventListener('click', ()=> openDrawer());
+    $('#closeDrawer').addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+    function openDrawer(){ backdrop.classList.remove('hidden'); drawer.classList.remove('translate-x-full'); drawer.classList.remove('slide-out'); drawer.classList.add('slide-in'); }
+    function closeDrawer(){ drawer.classList.remove('slide-in'); drawer.classList.add('slide-out'); setTimeout(()=>{ drawer.classList.add('translate-x-full'); backdrop.classList.add('hidden'); }, 200); }
+
+    function renderDrawerMenu(){
+      const holder = $('#drawerContent');
+      const user = currentUser();
+      holder.innerHTML = '';
+      if(!user){
+        holder.innerHTML = `<p class="text-slate-300 text-sm">Please Login to access more options.</p>`;
+        return;
+      }
+      if(user.admin){
+        holder.appendChild(menuButton('Open Control Panel', ()=> { openAdminPanel(); closeDrawer(); }));
+        holder.appendChild(menuButton('Payment Settings', ()=> { openAdminPanel(); activateAdminTab('paymentSettings'); closeDrawer(); }));
+        holder.appendChild(menuButton('Users', ()=> { openAdminPanel(); activateAdminTab('manageUsers'); closeDrawer(); }));
+        holder.appendChild(menuButton('Ads', ()=> { openAdminPanel(); activateAdminTab('manageAds'); closeDrawer(); }));
+        holder.appendChild(menuButton('Payments', ()=> { openAdminPanel(); activateAdminTab('payments'); closeDrawer(); }));
+        holder.appendChild(menuButton('Withdrawals', ()=> { openAdminPanel(); activateAdminTab('withdrawals'); closeDrawer(); }));
+        holder.appendChild(menuButton('Profile', ()=> { openAdminPanel(); activateAdminTab('profile'); closeDrawer(); }));
+        holder.appendChild(divider());
+        holder.appendChild(menuButton('Logout', ()=> { setCurrentUser(null); closeDrawer(); closeAdminPanel(); toast('Logged out.'); }));
+      }else{
+        holder.appendChild(menuButton('Edit Profile', ()=> { openEditProfile(); closeDrawer(); }));
+        holder.appendChild(menuButton('Buy Plan', ()=> { openBuyPlan(); closeDrawer(); }));
+        holder.appendChild(menuButton('Withdraw', ()=> { openWithdraw(); closeDrawer(); }));
+        holder.appendChild(divider());
+        holder.appendChild(menuButton('Logout', ()=> { setCurrentUser(null); closeDrawer(); toast('Logged out.'); }));
+      }
+    }
+    function menuButton(label, onClick){ const b=document.createElement('button'); b.className='w-full text-left px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15'; b.textContent=label; b.addEventListener('click', onClick); return b; }
+    function divider(){ const d=document.createElement('div'); d.className='border-t border-white/10 my-2'; return d; }
+
+    // Quick buy
+    $$('.buyPlanQuick').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        if(!currentUser()){ openModal('#loginModal'); toast('Please login first.'); return; }
+        openBuyPlan(btn.dataset.plan);
+      });
+    });
+
+    // User Dashboard (with referrals)
+    function renderUserDashboard(){
+      const wrap = $('#userDashboard');
+      const user = currentUser();
+      if(!user || user.admin){ wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+
+      $('#userStatusPill').textContent = user.status || 'Active';
+      $('#userStatusPill').className = 'badge ' + (user.status === 'Active' ? 'bg-emerald-500/20 border border-emerald-300/30' : 'bg-rose-500/20 border border-rose-300/30');
+
+      $('#dashPlan').textContent = user.plan ? `${user.plan.name} (${user.planStatus})` : 'No plan';
+      $('#dashAdEarnings').textContent = rs(user.adEarnings || 0);
+      $('#dashRefEarnings').textContent = rs(user.refEarnings || 0);
+      $('#dashEarnings').textContent = rs((user.adEarnings||0)+(user.refEarnings||0));
+
+      // Referrals
+      $('#myRefCode').textContent = user.referralCode || '-';
+      const myRefs = getUsers().filter(u => (u.referredBy || '').toUpperCase() === (user.referralCode || '').toUpperCase());
+      const refList = $('#myRefList');
+      refList.innerHTML = myRefs.length ? '' : '<div class="text-slate-400">No referred users yet.</div>';
+      myRefs.slice(0,12).forEach(r=>{
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between gap-2';
+        div.innerHTML = `<span>${r.name || '(no name)'}</span><span class="text-xs text-slate-400">${r.plan? r.plan.name : 'No plan'}</span>`;
+        refList.appendChild(div);
+      });
+
+      // Daily limit
+      const limitText = user.plan ? `${getViewedToday(user)}/${planInfo(user.plan.name).perDay} ads today` : '0/0 ads today';
+      $('#dailyLimitInfo').textContent = limitText;
+
+      // Ads list with strict plan payout filter and full-watch enforcement
+      const ads = load(LS_KEYS.ads, []);
+      const list = $('#adsList');
+      list.innerHTML = '';
+      if(!user.plan || user.planStatus !== 'Active'){
+        list.innerHTML = '<div class="text-slate-400 text-sm">No access. Buy a plan from the Menu.</div>';
+      } else if(ads.length===0){
+        list.innerHTML = '<div class="text-slate-400 text-sm">No ads available yet.</div>';
+      } else {
+        const p = planInfo(user.plan.name);
+        const today = todayStr();
+        // Only ads not watched today AND exactly matching per-plan payout
+        const remaining = ads.filter(a => (user.watched||{})[a.id] !== today && Number(a.payout) === p.viewRate);
+        if(remaining.length===0){
+          list.innerHTML = '<div class="text-slate-400 text-sm">No ads matching your plan right now. Please check later.</div>';
+        } else {
+          remaining.forEach(ad=>{
+            const item = document.createElement('div');
+            item.className = 'rounded-xl border border-white/10 bg-white/5 p-4';
+            item.innerHTML = `
+              <div class="flex items-center justify-between gap-4">
+                <div>
+                  <div class="font-semibold">${ad.title}</div>
+                  <div class="text-slate-400 text-sm">Payout: ${rs(ad.payout)} • Duration: ${ad.duration}s</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button class="startBtn px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15">Start</button>
+                  <button class="watchBtn px-3 py-2 rounded-lg bg-emerald-500/30 text-white/70 font-semibold cursor-not-allowed" disabled>Complete (wait)</button>
+                </div>
+              </div>
+              <div class="text-slate-400 text-xs mt-2 hidden timerRow">Time left: <span class="timeLeft">${ad.duration}</span>s</div>
+            `;
+            const startBtn = item.querySelector('.startBtn');
+            const watchBtn = item.querySelector('.watchBtn');
+            const timerRow = item.querySelector('.timerRow');
+            const tl = item.querySelector('.timeLeft');
+            let interval = null;
+            let left = parseInt(ad.duration)||10;
+            let popup = null;
+            let finished = false;
+
+            startBtn.addEventListener('click', ()=>{
+              const can = prepareToWatch(ad);
+              if(!can) return;
+              // Open ad in new tab (same window context)
+              popup = window.open(ad.url, '_blank');
+              if(!popup){
+                toast('Popup blocked. Please allow popups for this site and try again.');
+                return;
+              }
+              timerRow.classList.remove('hidden');
+              startBtn.disabled = true;
+              startBtn.className = 'startBtn px-3 py-2 rounded-lg bg-white/10 opacity-60 cursor-not-allowed';
+              left = parseInt(ad.duration)||10;
+              tl.textContent = left;
+
+              interval = setInterval(()=>{
+                // If user closed early, cancel
+                if(popup && popup.closed && left > 0){
+                  clearInterval(interval);
+                  timerRow.classList.add('hidden');
+                  startBtn.disabled = false;
+                  startBtn.className = 'startBtn px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15';
+                  watchBtn.disabled = true;
+                  watchBtn.className = 'watchBtn px-3 py-2 rounded-lg bg-emerald-500/30 text-white/70 font-semibold cursor-not-allowed';
+                  watchBtn.textContent = 'Complete (wait)';
+                  toast('Please watch the full ad to earn.');
+                  return;
+                }
+                // Countdown
+                left--; tl.textContent = left;
+                if(left<=0){
+                  clearInterval(interval);
+                  finished = true;
+                  // Allow completion; user may close the tab now
+                  watchBtn.disabled = false;
+                  watchBtn.className = 'watchBtn px-3 py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 font-semibold';
+                  watchBtn.textContent = 'Mark as Watched';
+                }
+              }, 1000);
+            });
+
+            watchBtn.addEventListener('click', ()=>{
+              // Must have completed and either window still open or already closed after completion
+              if(watchBtn.disabled) return;
+              if(!finished){
+                toast('Please finish watching the ad to earn.');
+                return;
+              }
+              if(popup && !popup.closed){ try { popup.close(); } catch{} }
+              handleWatchAd(ad);
+            });
+
+            list.appendChild(item);
+          });
+        }
+      }
+
+      renderUserHistories(user.id);
+    }
+
+    function getViewedToday(user){
+      const t = todayStr();
+      if(user.viewedOn !== t){
+        user.viewedOn = t;
+        user.viewedCount = 0;
+      }
+      return user.viewedCount || 0;
+    }
+
+    function prepareToWatch(ad){
+      const user = currentUser();
+      if(!user || user.admin){ toast('Please login as a user.'); return false; }
+      if(!user.plan || user.planStatus !== 'Active'){ toast('You need an active plan.'); return false; }
+      const p = planInfo(user.plan.name);
+      const count = getViewedToday(user);
+      if(count >= p.perDay){
+        toast('Daily ad limit reached for your plan.');
+        const users = getUsers().map(u=> u.id===user.id ? user : u);
+        setUsers(users); uiRefresh();
+        return false;
+      }
+      // Only allow ads matching the plan payout exactly
+      if(Number(ad.payout) !== p.viewRate){
+        toast('This ad is not available for your plan.');
+        return false;
+      }
+      return true;
+    }
+
+    function handleWatchAd(ad){
+      const user = currentUser();
+      if(!user || user.admin){ toast('Please login as a user.'); return; }
+      if(!user.plan || user.planStatus !== 'Active'){ toast('You need an active plan.'); return; }
+
+      const p = planInfo(user.plan.name);
+      const count = getViewedToday(user);
+      if(count >= p.perDay){
+        toast('Daily ad limit reached for your plan.');
+        const users = getUsers().map(u=> u.id===user.id ? user : u);
+        setUsers(users); uiRefresh();
+        return;
+      }
+
+      const credit = Number(ad.payout) === p.viewRate ? p.viewRate : 0;
+      if(credit <= 0){ toast('This ad does not match your plan.'); return; }
+
+      user.adEarnings = (user.adEarnings || 0) + credit;
+      user.viewedCount = count + 1;
+      if(!user.watched) user.watched = {};
+      user.watched[ad.id] = todayStr();
+
+      const users = getUsers().map(u=> u.id===user.id ? user : u);
+      setUsers(users);
+      toast(`Ad counted. Earned ${rs(credit)}.`);
+      uiRefresh();
+    }
+
+    // Buy Plan
+    let lastScreenshotData = '';
+    let chosenPlan = null;
+
+    function openBuyPlan(pref){
+      const user = currentUser();
+      if(!user || user.admin){ toast('Please login as a user.'); return; }
+      chosenPlan = null;
+      $('#planStep').classList.remove('hidden');
+      $('#buyPlanForm').classList.add('hidden');
+      openModal('#buyPlanModal');
+
+      const settings = load(LS_KEYS.settings, {payMethod:'',payNumber:''});
+
+      $$('#planStep [data-pick]').forEach(btn=>{
+        btn.onclick = () => {
+          const name = btn.getAttribute('data-pick');
+          const p = planInfo(name);
+          if(!p){ toast('Unknown plan.'); return; }
+          chosenPlan = p;
+          $('#planStep').classList.add('hidden');
+          $('#buyPlanForm').classList.remove('hidden');
+          $('#selectedPlan').textContent = p.name;
+          $('#selectedPlanPrice').textContent = rs(p.price);
+          $('#payToMethod').textContent = settings.payMethod || 'Not set';
+          $('#payToNumber').textContent = settings.payNumber || 'Not set';
+          $('#payPreview').innerHTML = '';
+          lastScreenshotData = '';
+        };
+      });
+
+      $('#backToPlans').onclick = () => {
+        $('#buyPlanForm').classList.add('hidden');
+        $('#planStep').classList.remove('hidden');
+      };
+    }
+
+    $('#payScreenshot').addEventListener('change', (e)=>{
+      const file = e.target.files && e.target.files[0];
+      if(!file){ lastScreenshotData=''; $('#payPreview').innerHTML=''; return; }
+      const reader = new FileReader();
+      reader.onload = ()=>{ lastScreenshotData = reader.result; $('#payPreview').innerHTML = `<img src="${lastScreenshotData}" alt="Payment screenshot" class="max-h-40 rounded-lg border border-white/10" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">`; };
+      reader.readAsDataURL(file);
+    });
+
+    $('#buyPlanForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const user = currentUser(); if(!user || user.admin){ toast('Please login as a user.'); return; }
+      if(!chosenPlan){ toast('Please choose a plan first.'); return; }
+      const settings = load(LS_KEYS.settings, {payMethod:'',payNumber:''});
+      if(!settings.payMethod || !settings.payNumber){
+        toast('Payments are not available right now. Please try later.');
+        return;
+      }
+      const senderName = $('#paySenderName').value.trim();
+      const senderNumber = $('#paySenderNumber').value.trim();
+      if(!senderName || !senderNumber){ toast('Please fill the sender name and number.'); return; }
+      if(!lastScreenshotData){ toast('Please upload the payment screenshot.'); return; }
+
+      const payment = {
+        id: uid(), userId: user.id, userEmail: user.email,
+        planName: chosenPlan.name, amount: chosenPlan.price,
+        senderName, senderNumber, screenshot: lastScreenshotData,
+        status: 'Processing', createdAt: new Date().toISOString(),
+      };
+      const payments = load(LS_KEYS.payments, []); payments.push(payment); save(LS_KEYS.payments, payments);
+      // Clear and close
+      lastScreenshotData=''; e.target.reset();
+      document.getElementById('buyPlanModal').classList.add('hidden');
+      toast('Payment submitted. Status: Processing.');
+      updateNotifCount();
+      renderUserHistories(user.id);
+    });
+
+    // Withdraw
+    function openWithdraw(){
+      const user = currentUser();
+      if(!user || user.admin){ toast('Please login as a user.'); return; }
+      if(!user.plan){ showNotice('Withdraw Unavailable', 'You need an active plan to withdraw.'); return; }
+      const refs = countReferrals(user.referralCode);
+      const plan = planInfo(user.plan.name);
+      if(refs < plan.minRefsWithdraw){
+        showNotice('Withdraw Unavailable', `You need at least ${plan.minRefsWithdraw} referrals to withdraw. Current referrals: ${refs}`);
+        return;
+      }
+      openModal('#withdrawModal');
+    }
+    $$('#withdrawModal [data-close]').forEach(b=> b.addEventListener('click', ()=> closeModal('#withdrawModal')));
+    $('#withdrawForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const user = currentUser(); if(!user || user.admin){ return; }
+      if(!user.plan){ toast('No active plan.'); return; }
+      const refs = countReferrals(user.referralCode);
+      const plan = planInfo(user.plan.name);
+      if(refs < plan.minRefsWithdraw){
+        closeModal('#withdrawModal');
+        showNotice('Withdraw Unavailable', `You need at least ${plan.minRefsWithdraw} referrals to withdraw. Current referrals: ${refs}`);
+        return;
+      }
+      const method = $('#wdMethod').value.trim();
+      const receiver = $('#wdReceiver').value.trim();
+      const account = $('#wdAccount').value.trim();
+      const amount = parseFloat($('#wdAmount').value||'0');
+      if(!method || !receiver || !account){ toast('Please fill all fields.'); return; }
+      if(isNaN(amount) || amount < 355 || amount > 12000){ toast('Amount must be between Rs.355 and Rs.12,000.'); return; }
+      const total = (user.adEarnings||0) + (user.refEarnings||0);
+      if(amount > total){ toast('Amount exceeds your total earnings.'); return; }
+      const wd = { id: uid(), userId: user.id, userEmail: user.email, method, receiver, account, amount, status: 'Processing', createdAt: new Date().toISOString() };
+      const wds = load(LS_KEYS.withdrawals, []); wds.push(wd); save(LS_KEYS.withdrawals, wds);
+      closeModal('#withdrawModal'); e.target.reset(); toast('Withdrawal requested. Status: Processing.');
+      updateNotifCount(); renderUserHistories(user.id);
+    });
+
+    function countReferrals(refCode){
+      return getUsers().filter(u => (u.referredBy || '').toUpperCase() === (refCode || '').toUpperCase()).length;
+    }
+
+    // Histories
+    function renderUserHistories(userId){
+      const payments = load(LS_KEYS.payments, []).filter(p=>p.userId===userId).sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+      const wds = load(LS_KEYS.withdrawals, []).filter(w=>w.userId===userId).sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+      const payWrap = $('#userPayments'); const wdWrap = $('#userWithdrawals');
+      payWrap.innerHTML = payments.length? '' : '<div class="text-slate-400">No payments yet.</div>';
+      payments.forEach(p=>{
+        const div = document.createElement('div');
+        div.className = 'rounded-lg bg-white/5 border border-white/10 p-2';
+        div.innerHTML = `<div class="flex items-center justify-between"><div>${p.planName} • ${rs(p.amount)}</div><div class="text-xs ${p.status==='Approved'?'text-emerald-300':p.status==='Processing'?'text-amber-300':'text-rose-300'}">${p.status}</div></div>`;
+        payWrap.appendChild(div);
+      });
+      wdWrap.innerHTML = wds.length? '' : '<div class="text-slate-400">No withdrawals yet.</div>';
+      wds.forEach(w=>{
+        const div = document.createElement('div');
+        div.className = 'rounded-lg bg-white/5 border border-white/10 p-2';
+        div.innerHTML = `<div class="flex items-center justify-between"><div>${w.method} • ${rs(w.amount)}</div><div class="text-xs ${w.status==='Approved'?'text-emerald-300':w.status==='Processing'?'text-amber-300':'text-rose-300'}">${w.status}</div></div>`;
+        wdWrap.appendChild(div);
+      });
+    }
+
+    // Admin welcome -> panel
+    function showAdminWelcomeThenPanel(user){
+      if(!user || !user.admin) return;
+      if(!$('#adminOverlay').classList.contains('hidden')) return;
+      const veil = $('#adminWelcome');
+      $('#adminNameWelcome').textContent = user.name || 'Admin';
+      veil.classList.add('active');
+      let w = 0; const bar = $('#welcomeBar');
+      const t = setInterval(()=>{
+        w += 6 + Math.random()*8;
+        if(w >= 100){ w = 100; clearInterval(t); veil.classList.remove('active'); openAdminPanel(); }
+        bar.style.width = w + '%';
+      }, 120);
+    }
+
+    // Admin panel open/close/logout
+    const adminOverlay = $('#adminOverlay');
+    $('#closeAdminOverlay').addEventListener('click', ()=> closeAdminPanel());
+    function openAdminPanel(){
+      const user = currentUser(); if(!user || !user.admin){ return; }
+      adminOverlay.classList.remove('hidden');
+      activateAdminTab('home');
+      renderAdminHome(); renderAdminUsers(); renderAdminAds(); renderAdminPayments(); renderAdminWithdrawals(); renderPaymentSettings(); renderAdminProfile();
+      updateNotifCount();
+    }
+    function closeAdminPanel(){ adminOverlay.classList.add('hidden'); }
+    document.addEventListener('click', (e)=>{
+      if(e.target && e.target.id === 'adminLogoutBtn'){
+        setCurrentUser(null);
+        closeAdminPanel();
+        document.getElementById('loginModal').classList.add('hidden');
+        toast('Logged out.');
+      }
+    });
+
+    // Admin tabs
+    $$('.adminTab').forEach(btn=> btn.addEventListener('click', ()=> activateAdminTab(btn.dataset.adminTab)));
+    function activateAdminTab(tab){
+      $('#adminHomeCard').classList.toggle('hidden', tab!=='home');
+      $('#adminUsersCard').classList.toggle('hidden', tab!=='manageUsers');
+      $('#adminAdsCard').classList.toggle('hidden', tab!=='manageAds');
+      $('#adminPaymentsCard').classList.toggle('hidden', tab!=='payments');
+      $('#adminWithdrawalsCard').classList.toggle('hidden', tab!=='withdrawals');
+      $('#adminPaySettingsCard').classList.toggle('hidden', tab!=='paymentSettings');
+      $('#adminProfileCard').classList.toggle('hidden', tab!=='profile');
+      if(tab==='home') renderAdminHome();
+      if(tab==='manageUsers') renderAdminUsers();
+      if(tab==='manageAds') renderAdminAds();
+      if(tab==='payments') renderAdminPayments();
+      if(tab==='withdrawals') renderAdminWithdrawals();
+      if(tab==='paymentSettings') renderPaymentSettings();
+      if(tab==='profile') renderAdminProfile();
+    }
+
+    // Admin: Users (removed "New Ref" button)
+    $('#userSearch').addEventListener('input', renderAdminUsers);
+    function renderAdminUsers(){
+      const container = $('#usersTable'); if(!container) return;
+      const term = ($('#userSearch').value || '').toLowerCase();
+      let users = getUsers().filter(u=>!u.admin);
+      if(term){ users = users.filter(u => (u.name||'').toLowerCase().includes(term) || (u.email||'').toLowerCase().includes(term)); }
+      container.innerHTML = users.length? '' : '<div class="text-violet-200/80 text-sm">No users yet.</div>';
+
+      users.forEach(u=>{
+        const row = document.createElement('div');
+        row.className = 'rounded-xl admin-card p-4';
+        row.innerHTML = `
+          <div class="grid md:grid-cols-7 gap-3 items-center">
+            <div class="md:col-span-2">
+              <div class="font-semibold">${u.name}</div>
+              <div class="text-violet-200/80 text-sm">${u.email}</div>
+              <div class="text-violet-300/70 text-xs">Phone: ${u.phone||'-'}</div>
+              <div class="text-violet-300/70 text-xs">Ref: ${u.referralCode}${u.referredBy?` • By: ${u.referredBy}`:''}</div>
+            </div>
+            <div>
+              <div class="text-violet-300/70 text-xs">Plan</div>
+              <div class="font-semibold">${u.plan?u.plan.name:'None'}</div>
+              <div class="text-violet-300/70 text-xs">${u.planStatus}</div>
+            </div>
+            <div>
+              <div class="text-violet-300/70 text-xs">Ad Earn</div>
+              <div class="font-semibold">${rs(u.adEarnings||0)}</div>
+            </div>
+            <div>
+              <div class="text-violet-300/70 text-xs">Ref Earn</div>
+              <div class="font-semibold">${rs(u.refEarnings||0)}</div>
+            </div>
+            <div>
+              <div class="text-violet-300/70 text-xs">Status</div>
+              <select data-act="status" class="mt-1 w-full rounded admin-card px-2 py-1 text-sm">
+                <option ${u.status==='Active'?'selected':''}>Active</option>
+                <option ${u.status==='Suspended'?'selected':''}>Suspended</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+              <button data-act="plan" class="px-3 py-2 rounded admin-card hover:bg-white/10 text-sm">Set Plan</button>
+              <button data-act="delete" class="px-3 py-2 rounded bg-rose-500/30 hover:bg-rose-500/40 text-sm">Delete</button>
+            </div>
+          </div>
+        `;
+        row.querySelector('[data-act="status"]').addEventListener('change', (e)=>{
+          const users = getUsers(); const i = users.findIndex(x=>x.id===u.id);
+          users[i].status = e.target.value; setUsers(users); toast('Status updated.'); uiRefresh();
+        });
+        row.querySelector('[data-act="plan"]').addEventListener('click', ()=> adminSetPlan(u.id));
+        row.querySelector('[data-act="delete"]').addEventListener('click', ()=>{
+          if(confirm('Delete this user? This cannot be undone.')){
+            let users = getUsers().filter(x=>x.id!==u.id); setUsers(users); toast('User deleted.'); uiRefresh();
+          }
+        });
+        container.appendChild(row);
+      });
+    }
+    function adminSetPlan(userId){
+      const users = getUsers(); const i = users.findIndex(x=>x.id===userId);
+      if(i<0) return;
+      const names = PLANS.map(p=>p.name).join(', ');
+      const name = prompt(`Set plan (${names}), or leave empty to clear:`, users[i].plan? users[i].plan.name : '');
+      if(name===null) return;
+      const plan = PLANS.find(p=>p.name.toLowerCase()===name.trim().toLowerCase());
+      if(!name.trim()){
+        users[i].plan = null; users[i].planStatus = 'None';
+      }else if(plan){
+        users[i].plan = { name: plan.name, price: plan.price, startedAt: new Date().toISOString() };
+        users[i].planStatus = 'Active';
+        users[i].viewedOn = ''; users[i].viewedCount = 0;
+      }else{ toast('Unknown plan.'); return; }
+      setUsers(users); toast('Plan updated.'); uiRefresh();
+    }
+
+    // Admin: Ads
+    $('#addAdForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const title = $('#adTitle').value.trim();
+      const url = $('#adUrl').value.trim();
+      const payout = Math.max(1, parseFloat($('#adPayout').value||'0'));
+      const duration = Math.max(5, parseInt($('#adDuration').value||'0'));
+      if(!title || !url){ toast('Please fill ad title and URL.'); return; }
+      const ads = load(LS_KEYS.ads, []); ads.push({ id: uid(), title, url, payout, duration }); save(LS_KEYS.ads, ads);
+      e.target.reset(); toast('Ad added.'); renderAdminAds(); uiRefresh();
+    });
+    function renderAdminAds(){
+      const wrap = $('#adsTable'); if(!wrap) return;
+      const ads = load(LS_KEYS.ads, []);
+      wrap.innerHTML = ads.length? '' : '<div class="text-violet-200/80 text-sm">No ads yet. Add some above.</div>';
+      ads.forEach(ad=>{
+        const row = document.createElement('div');
+        row.className = 'rounded-xl admin-card p-4 flex items-center justify-between gap-4';
+        row.innerHTML = `
+          <div>
+            <div class="font-semibold">${ad.title}</div>
+            <div class="text-violet-300/80 text-sm">${ad.url}</div>
+            <div class="text-violet-300/70 text-xs">Payout: ${rs(ad.payout)} • Duration: ${ad.duration}s</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-act="edit" class="px-3 py-2 rounded admin-card hover:bg-white/10 text-sm">Edit</button>
+            <button data-act="delete" class="px-3 py-2 rounded bg-rose-500/30 hover:bg-rose-500/40 text-sm">Delete</button>
+          </div>
+        `;
+        row.querySelector('[data-act="edit"]').addEventListener('click', ()=>{
+          const newTitle = prompt('Edit title:', ad.title); if(newTitle===null) return;
+          const newUrl = prompt('Edit URL:', ad.url); if(newUrl===null) return;
+          const newPayout = parseFloat(prompt('Edit payout (Rs.):', ad.payout))||ad.payout;
+          const newDuration = parseInt(prompt('Edit duration (sec):', ad.duration))||ad.duration;
+          const ads = load(LS_KEYS.ads, []); const i = ads.findIndex(x=>x.id===ad.id);
+          ads[i] = { ...ads[i], title:newTitle, url:newUrl, payout:newPayout, duration:newDuration }; save(LS_KEYS.ads, ads); toast('Ad updated.'); renderAdminAds(); uiRefresh();
+        });
+        row.querySelector('[data-act="delete"]').addEventListener('click', ()=>{
+          if(confirm('Delete this ad?')){
+            const ads = load(LS_KEYS.ads, []).filter(x=>x.id!==ad.id); save(LS_KEYS.ads, ads); toast('Ad deleted.'); renderAdminAds(); uiRefresh();
+          }
+        });
+        wrap.appendChild(row);
+      });
+    }
+
+    // Renew ads
+    $('#renewAdsBtn').addEventListener('click', ()=>{
+      if(!confirm('Renew ads now? All users will be able to rewatch all ads immediately.')) return;
+      const users = getUsers().map(u=>{ u.watched = {}; u.viewedOn = ''; u.viewedCount = 0; return u; });
+      setUsers(users);
+      toast('All ads renewed for all users.');
+      uiRefresh();
+    });
+
+    // Admin: Payments
+    function renderAdminPayments(){
+      const wrap = $('#paymentsTable'); if(!wrap) return;
+      const payments = load(LS_KEYS.payments, []).sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+      wrap.innerHTML = payments.length? '' : '<div class="text-violet-200/80 text-sm">No payment requests yet.</div>';
+      payments.forEach(p=>{
+        const row = document.createElement('div');
+        row.className = 'rounded-xl admin-card p-4';
+        row.innerHTML = `
+          <div class="grid md:grid-cols-6 gap-3 items-center">
+            <div><div class="text-violet-300/70 text-xs">User</div><div class="font-semibold">${p.userEmail}</div></div>
+            <div><div class="text-violet-300/70 text-xs">Plan</div><div class="font-semibold">${p.planName}</div><div class="text-violet-300/70 text-xs">${rs(p.amount)}</div></div>
+            <div><div class="text-violet-300/70 text-xs">Sender</div><div class="text-sm">${p.senderName}</div><div class="text-violet-300/70 text-xs">${p.senderNumber}</div></div>
+            <div><div class="text-violet-300/70 text-xs">Status</div><span class="badge ${p.status==='Processing'?'bg-amber-500/30 border border-amber-300/40':p.status==='Approved'?'bg-emerald-500/30 border border-emerald-300/40':'bg-rose-500/30 border border-rose-300/40'}">${p.status}</span></div>
+            <div class="md:col-span-2 flex items-center justify-end gap-2">
+              ${p.screenshot? `<button data-act="view" class="px-3 py-2 rounded admin-card hover:bg-white/10 text-sm">View Screenshot</button>`:''}
+              ${p.status==='Processing' ? `
+                <button data-act="approve" class="px-3 py-2 rounded admin-btn text-sm font-semibold">Approve</button>
+                <button data-act="decline" class="px-3 py-2 rounded bg-rose-500/30 hover:bg-rose-500/40 text-sm">Decline</button>
+              `: ''}
+            </div>
+          </div>
+        `;
+        if(p.screenshot){
+          row.querySelector('[data-act="view"]').addEventListener('click', ()=>{
+            showNotice('Payment Screenshot', `<div class="relative"><img src="${p.screenshot}" alt="Screenshot" class="max-h-[70vh] rounded-lg border border-white/10" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"><div class="mt-3 text-right"><button id="closeImgBtn" class="px-3 py-1 rounded bg-white/10 hover:bg-white/15">Close Image</button></div></div>`);
+            $('#closeImgBtn')?.addEventListener('click', ()=> closeModal('#infoModal'));
+          });
+        }
+        if(p.status==='Processing'){
+          row.querySelector('[data-act="approve"]').addEventListener('click', ()=> adminApprovePayment(p.id));
+          row.querySelector('[data-act="decline"]').addEventListener('click', ()=> adminDeclinePayment(p.id));
+        }
+        wrap.appendChild(row);
+      });
+    }
+
+    function adminApprovePayment(paymentId){
+      const payments = load(LS_KEYS.payments, []);
+      const idx = payments.findIndex(x=>x.id===paymentId); if(idx<0) return;
+      const p = payments[idx];
+      const users = getUsers();
+      const uidx = users.findIndex(u=>u.id===p.userId);
+      if(uidx>=0){
+        users[uidx].plan = { name: p.planName, price: p.amount, startedAt: new Date().toISOString() };
+        users[uidx].planStatus = 'Active';
+        users[uidx].viewedOn = ''; users[uidx].viewedCount = 0;
+      }
+      // Referral bonus to referrer
+      const buyer = users[uidx];
+      if(buyer && buyer.referredBy){
+        const referrer = users.find(u => u.referralCode === buyer.referredBy);
+        if(referrer && referrer.plan && referrer.planStatus==='Active'){
+          const refPlan = planInfo(referrer.plan.name);
+          const bonus = Math.round(p.amount * refPlan.referralPct);
+          referrer.refEarnings = (referrer.refEarnings||0) + bonus;
+        }
+      }
+      payments[idx].status = 'Approved';
+      save(LS_KEYS.payments, payments); setUsers(users);
+      toast('Payment approved. Plan activated.');
+      uiRefresh(); renderAdminPayments();
+    }
+    function adminDeclinePayment(paymentId){
+      const payments = load(LS_KEYS.payments, []);
+      const idx = payments.findIndex(x=>x.id===paymentId); if(idx<0) return;
+      payments[idx].status = 'Declined'; save(LS_KEYS.payments, payments);
+      toast('Payment declined.'); uiRefresh(); renderAdminPayments();
+    }
+
+    // Admin: Withdrawals
+    function renderAdminWithdrawals(){
+      const wrap = $('#withdrawalsTable'); if(!wrap) return;
+      const list = load(LS_KEYS.withdrawals, []).sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+      wrap.innerHTML = list.length? '' : '<div class="text-violet-200/80 text-sm">No withdrawal requests yet.</div>';
+      list.forEach(w=>{
+        const row = document.createElement('div');
+        row.className = 'rounded-xl admin-card p-4';
+        row.innerHTML = `
+          <div class="grid md:grid-cols-6 gap-3 items-center">
+            <div><div class="text-violet-300/70 text-xs">User</div><div class="font-semibold">${w.userEmail}</div></div>
+            <div><div class="text-violet-300/70 text-xs">Details</div><div class="text-sm">${w.method}</div><div class="text-violet-300/70 text-xs">${w.receiver} • ${w.account}</div></div>
+            <div><div class="text-violet-300/70 text-xs">Amount</div><div class="font-semibold">${rs(w.amount)}</div></div>
+            <div><div class="text-violet-300/70 text-xs">Status</div><span class="badge ${w.status==='Processing'?'bg-amber-500/30 border border-amber-300/40':w.status==='Approved'?'bg-emerald-500/30 border border-emerald-300/40':'bg-rose-500/30 border border-rose-300/40'}">${w.status}</span></div>
+            <div class="md:col-span-2 flex items-center justify-end gap-2">
+              ${w.status==='Processing' ? `
+                <button data-act="approve" class="px-3 py-2 rounded admin-btn text-sm font-semibold">Approve</button>
+                <button data-act="decline" class="px-3 py-2 rounded bg-rose-500/30 hover:bg-rose-500/40 text-sm">Reject</button>
+              `: ''}
+            </div>
+          </div>
+        `;
+        if(w.status==='Processing'){
+          row.querySelector('[data-act="approve"]').addEventListener('click', ()=> adminApproveWithdraw(w.id));
+          row.querySelector('[data-act="decline"]').addEventListener('click', ()=> adminDeclineWithdraw(w.id));
+        }
+        wrap.appendChild(row);
+      });
+    }
+    function adminApproveWithdraw(id){
+      const wds = load(LS_KEYS.withdrawals, []);
+      const idx = wds.findIndex(x=>x.id===id); if(idx<0) return;
+      const w = wds[idx];
+      const users = getUsers();
+      const uidx = users.findIndex(u=>u.id===w.userId);
+      if(uidx>=0){
+        let remaining = w.amount;
+        const u = users[uidx];
+        const ad = u.adEarnings||0; const ref = u.refEarnings||0;
+        const adDeduct = Math.min(ad, remaining); u.adEarnings = ad - adDeduct; remaining -= adDeduct;
+        const refDeduct = Math.min(ref, remaining); u.refEarnings = ref - refDeduct; remaining -= refDeduct;
+        users[uidx] = u;
+      }
+      wds[idx].status = 'Approved';
+      save(LS_KEYS.withdrawals, wds); setUsers(users);
+      toast('Withdrawal approved.');
+      uiRefresh(); renderAdminWithdrawals();
+      renderUserHistories(w.userId);
+    }
+    function adminDeclineWithdraw(id){
+      const wds = load(LS_KEYS.withdrawals, []);
+      const idx = wds.findIndex(x=>x.id===id); if(idx<0) return;
+      wds[idx].status = 'Declined'; save(LS_KEYS.withdrawals, wds);
+      toast('Withdrawal rejected.'); uiRefresh(); renderAdminWithdrawals();
+    }
+
+    // Admin: Settings + Profile
+    function renderPaymentSettings(){
+      const s = load(LS_KEYS.settings, {payMethod:'',payNumber:''});
+      $('#payMethod').value = s.payMethod || '';
+      $('#payNumber').value = s.payNumber || '';
+    }
+    $('#paymentSettingsForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const payMethod = $('#payMethod').value.trim();
+      const payNumber = $('#payNumber').value.trim();
+      save(LS_KEYS.settings, { payMethod, payNumber });
+      toast('Payment settings saved.');
+      uiRefresh();
+    });
+
+    function renderAdminProfile(){
+      const admin = getUsers().find(u=>u.admin); if(!admin) return;
+      $('#adminName').value = admin.name || '';
+      $('#adminEmail').value = admin.email || '';
+      $('#adminRecovery').value = admin.recoveryCode || '';
+      $('#adminNewPin').value = '';
+    }
+    $('#adminProfileForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const adminIdx = getUsers().findIndex(u=>u.admin);
+      if(adminIdx<0){ toast('Admin not found.'); return; }
+      const users = getUsers();
+      users[adminIdx].name = $('#adminName').value.trim() || 'Owner';
+      let newEmail = $('#adminEmail').value.trim().toLowerCase();
+      if(!newEmail) newEmail = 'admin@earnvista.local';
+      users[adminIdx].email = newEmail;
+      const newPin = $('#adminNewPin').value.trim();
+      if(newPin){ users[adminIdx].accessCode = newPin; }
+      users[adminIdx].recoveryCode = $('#adminRecovery').value.trim() || users[adminIdx].recoveryCode || '';
+      setUsers(users);
+      toast('Admin profile updated.');
+      uiRefresh();
+    });
+
+    // Admin home stats
+    function renderAdminHome(){
+      const users = getUsers();
+      const nonAdmins = users.filter(u=>!u.admin);
+      const payments = load(LS_KEYS.payments, []);
+      const totalUsers = nonAdmins.length;
+      const activePlans = nonAdmins.filter(u=>u.plan && u.planStatus==='Active').length;
+      const revenue = payments.filter(p=>p.status==='Approved').reduce((sum,p)=> sum + (p.amount||0), 0);
+      const adsServed = nonAdmins.reduce((sum,u)=> sum + Object.keys(u.watched||{}).length, 0);
+
+      $('#statTotalUsers').textContent = totalUsers;
+      $('#statActivePlans').textContent = activePlans;
+      $('#statRevenue').textContent = rs(revenue);
+      $('#statAdsServed').textContent = adsServed;
+
+      const pd = { Silver: {count:0, rev:0}, Platinum:{count:0, rev:0}, Gold:{count:0, rev:0} };
+      nonAdmins.forEach(u=>{ if(u.plan && u.planStatus==='Active'){ if(pd[u.plan.name]) pd[u.plan.name].count++; }});
+      payments.filter(p=>p.status==='Approved').forEach(p=>{ if(pd[p.planName]) pd[p.planName].rev += (p.amount||0); });
+      const planWrap = $('#planDistribution'); planWrap.innerHTML = '';
+      let totalPlanRev = 0; Object.values(pd).forEach(v=> totalPlanRev += v.rev);
+      $('#planRevenueTotal').textContent = `Total plan revenue: ${rs(totalPlanRev)}`;
+      Object.keys(pd).forEach(n=>{
+        const box = document.createElement('div');
+        box.className = 'rounded-xl admin-card p-4';
+        box.innerHTML = `<div class="font-semibold">${n}</div><div class="text-violet-300/70 text-sm">Users: ${pd[n].count}</div><div class="text-violet-300/70 text-sm">Revenue: ${rs(pd[n].rev)}</div>`;
+        planWrap.appendChild(box);
+      });
+    }
+
+    // Edit Profile (User)
+    function openEditProfile(){
+      const user = currentUser(); if(!user || user.admin){ toast('Please login as a user.'); return; }
+      showNotice('Edit Profile', `
+        <form id="editProfileForm" class="grid md:grid-cols-2 gap-3">
+          <div><label class="block text-sm mb-1">Full Name</label><input id="editName" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" value="${user.name || ''}"/></div>
+          <div><label class="block text-sm mb-1">Phone</label><input id="editPhone" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" value="${user.phone || ''}"/></div>
+          <div class="md:col-span-2"><label class="block text-sm mb-1">Recovery Code</label><input id="editRecovery" class="w-full rounded-lg bg-white/10 border border-white/10 px-3 py-2" value="${user.recoveryCode || ''}"/></div>
+          <div class="md:col-span-2 text-right">
+            <button class="px-4 py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 font-semibold">Save Changes</button>
+          </div>
+        </form>
+      `);
+      $('#editProfileForm').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const users = getUsers();
+        const idx = users.findIndex(u=>u.id===user.id);
+        const newPhone = $('#editPhone').value.trim();
+        if(newPhone && users.some((u,i)=> i!==idx && (u.phone||'')===newPhone)){ toast('Phone already used by another account.'); return; }
+        users[idx].name = $('#editName').value.trim();
+        users[idx].phone = newPhone;
+        users[idx].recoveryCode = $('#editRecovery').value.trim();
+        setUsers(users); toast('Profile updated.'); closeModal('#infoModal'); uiRefresh();
+      });
+    }
+
+    // Modals + Toast
+    function openModal(sel){ $(sel).classList.remove('hidden'); }
+    function closeModal(sel){ $(sel).classList.add('hidden'); }
+    function showNotice(title, html){
+      $('#infoTitle').textContent = title;
+      $('#infoBody').innerHTML = html;
+      openModal('#infoModal');
+    }
+    $('#infoClose').addEventListener('click', ()=> closeModal('#infoModal'));
+
+    let toastTimeout;
+    function toast(msg){
+      let t = $('#toast');
+      if(!t){ t = document.createElement('div'); t.id='toast'; t.className='fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-black/80 text-white text-sm z-[60]'; document.body.appendChild(t); }
+      t.textContent = msg; t.style.opacity = '1'; clearTimeout(toastTimeout); toastTimeout = setTimeout(()=> { t.style.opacity='0'; }, 2600);
+    }
+
+    // Boot
+    init();
+    uiRefresh();
+    setInterval(()=> uiRefresh(), 4000);
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'982464e4011dc90c',t:'MTc1ODQwMzUxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
